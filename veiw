@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Invoice Collection System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        .slideshow-container {
+            position: relative;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .slide {
+            display: none;
+            padding: 20px;
+            text-align: center;
+            max-width: 95vw;
+            max-height: 85vh;
+            overflow-y: auto;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            font-size: clamp(2em, 6vw, 3.5em);
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            background: linear-gradient(45deg, #FFD700, #FFA500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        h2 {
+            font-size: clamp(1.8em, 5vw, 2.8em);
+            margin-bottom: 20px;
+            color: #FFD700;
+        }
+
+        h3 {
+            font-size: clamp(1.4em, 4vw, 2.2em);
+            margin-bottom: 15px;
+            color: #87CEEB;
+        }
+
+        p, li {
+            font-size: clamp(1em, 3vw, 1.4em);
+            line-height: 1.5;
+            margin-bottom: 10px;
+        }
+
+        .big-number {
+            font-size: clamp(2.5em, 8vw, 4em);
+            font-weight: bold;
+            color: #FF6B6B;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .highlight {
+            background: rgba(255, 215, 0, 0.2);
+            padding: 5px 10px;
+            border-radius: 5px;
+            color: #FFD700;
+            font-weight: bold;
+        }
+
+        .problem-box {
+            background: rgba(255, 107, 107, 0.1);
+            border: 2px solid #FF6B6B;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 15px 0;
+        }
+
+        .solution-box {
+            background: rgba(46, 204, 113, 0.1);
+            border: 2px solid #2ECC71;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 15px 0;
+        }
+
+        .navigation {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid #FFD700;
+            color: white;
+            padding: 10px 20px;
+            margin: 0 10px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: clamp(0.9em, 2.5vw, 1.1em);
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover {
+            background: #FFD700;
+            color: #667eea;
+            transform: scale(1.05);
+        }
+
+        .slide-counter {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: clamp(1em, 2.5vw, 1.2em);
+            color: #87CEEB;
+        }
+
+        ul {
+            text-align: left;
+            max-width: 90%;
+            margin: 0 auto;
+        }
+
+        .emoji {
+            font-size: 1.2em;
+            margin-right: 8px;
+        }
+
+        .cta-button {
+            background: linear-gradient(45deg, #FF6B6B, #FF8E53);
+            border: none;
+            color: white;
+            padding: 15px 30px;
+            font-size: clamp(1.1em, 3vw, 1.5em);
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.4);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .step-card {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 10px;
+            border-left: 4px solid #FFD700;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            .slide {
+                padding: 15px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="slideshow-container">
+        <div class="slide-counter">
+            <span id="current-slide">1</span> / <span id="total-slides">12</span>
+        </div>
+
+        <!-- Slide 1: Title -->
+        <div class="slide active">
+            <h1>🤖 Smart Invoice Collection System</h1>
+            <h3>Stop Chasing Payments. Start Getting Paid Automatically.</h3>
+            <p style="font-size: 1.4em; margin-top: 30px;">The AI-Powered Solution That</p>
+            <p class="highlight" style="font-size: 1.6em;">Recovers Your Unpaid Invoices 24/7</p>
+            <p style="margin-top: 20px; opacity: 0.9;">Built with n8n automation platform<br>Intelligent • Reliable • Profitable</p>
+        </div>
+
+        <!-- Slide 2: The Cash Flow Problem -->
+        <div class="slide">
+            <h2>💸 Your Cash Flow Reality Check</h2>
+            <div class="problem-box">
+                <h3>Right Now, Your Business Has:</h3>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="big-number" style="font-size: 2em;">64%</div>
+                        <p>Of businesses dealing with late payments</p>
+                    </div>
+                    <div class="stat-card">
+                        <div class="big-number" style="font-size: 2em;">£27K</div>
+                        <p>Average owed to UK small businesses</p>
+                    </div>
+                </div>
+                <ul style="margin-top: 20px;">
+                    <li><span class="emoji">⏰</span>Hours spent chasing payments instead of growing your business</li>
+                    <li><span class="emoji">😤</span>Clients who "forget" to pay their invoices</li>
+                    <li><span class="emoji">📧</span>Awkward follow-up calls that damage relationships</li>
+                    <li><span class="emoji">💔</span>Cash flow stress keeping you awake at night</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 3: What This System Actually Does -->
+        <div class="slide">
+            <h2>🎯 Meet Your Digital Collections Assistant</h2>
+            <div class="solution-box">
+                <h3>This System Automatically:</h3>
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <div class="emoji" style="font-size: 2em;">📊</div>
+                        <h4>Monitors Invoices</h4>
+                        <p>Tracks all unpaid invoices from your system</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="emoji" style="font-size: 2em;">📅</div>
+                        <h4>Calculates Days Overdue</h4>
+                        <p>Precisely tracks 7, 14, 21, 28 day intervals</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="emoji" style="font-size: 2em;">🧠</div>
+                        <h4>Reads Email History</h4>
+                        <p>Checks past conversations to avoid duplicates</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="emoji" style="font-size: 2em;">✍️</div>
+                        <h4>Drafts Smart Follow-ups</h4>
+                        <p>Creates contextual, professional reminders</p>
+                    </div>
+                </div>
+            </div>
+            <p style="font-size: 1.3em; margin-top: 15px;">Works with QuickBooks, Stripe, Google Sheets, and more</p>
+        </div>
+
+        <!-- Slide 4: Technical Demonstration -->
+        <div class="slide">
+            <h2>⚙️ How The Automation Works</h2>
+            <div class="step-card">
+                <h3 style="color: #FFD700;">Step 1: Data Source Connection</h3>
+                <p>Connects to your invoicing system (Google Sheets, QuickBooks, Stripe)</p>
+            </div>
+            <div class="step-card">
+                <h3 style="color: #FFD700;">Step 2: Intelligent Filtering</h3>
+                <p>Calculates days overdue and filters invoices at 7, 14, 21, 28 day intervals</p>
+            </div>
+            <div class="step-card">
+                <h3 style="color: #FFD700;">Step 3: Context Analysis</h3>
+                <p>Gmail integration reads conversation history to avoid sending duplicate messages</p>
+            </div>
+            <div class="step-card">
+                <h3 style="color: #FFD700;">Step 4: AI-Powered Drafting</h3>
+                <p>OpenAI creates contextual follow-up emails based on your templates</p>
+            </div>
+            <div class="step-card">
+                <h3 style="color: #FFD700;">Step 5: Smart Delivery</h3>
+                <p>Only sends appropriate messages, creates drafts for your review</p>
+            </div>
+        </div>
+
+        <!-- Slide 5: The Intelligence Behind It -->
+        <div class="slide">
+            <h2>🧠 Why This System is Different</h2>
+            <div class="solution-box">
+                <h3>Built-in Intelligence Features:</h3>
+                <ul style="font-size: 1.2em;">
+                    <li><span class="emoji">🔍</span><strong>Conversation Awareness:</strong> Reads your email history to avoid sending inappropriate follow-ups</li>
+                    <li><span class="emoji">⏱️</span><strong>Smart Timing:</strong> Won't send if you've discussed the invoice in the last 72 hours</li>
+                    <li><span class="emoji">📝</span><strong>Template Adaptation:</strong> Modifies messages based on conversation context</li>
+                    <li><span class="emoji">🎯</span><strong>Escalation Logic:</strong> Different templates for 7, 14, 21, and 28+ day overdue invoices</li>
+                    <li><span class="emoji">🔄</span><strong>Loop Prevention:</strong> Never sends duplicate or conflicting messages</li>
+                </ul>
+            </div>
+            <p style="font-size: 1.3em; margin-top: 15px;">This isn't just automated spam - it's intelligent communication</p>
+        </div>
+
+        <!-- Slide 6: Real Results You Can Expect -->
+        <div class="slide">
+            <h2>📈 Expected Results Based on Industry Data</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Payment Speed</h3>
+                    <div class="big-number" style="font-size: 2em;">40%</div>
+                    <p>Faster payment collection with automated follow-ups</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Time Saved</h3>
+                    <div class="big-number" style="font-size: 2em;">10+ hrs</div>
+                    <p>Per month not chasing payments</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Recovery Rate</h3>
+                    <div class="big-number" style="font-size: 2em;">85%</div>
+                    <p>Of overdue invoices get paid with consistent follow-up</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Consistency</h3>
+                    <div class="big-number" style="font-size: 2em;">100%</div>
+                    <p>Never miss a follow-up again</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 7: ROI Calculation -->
+        <div class="slide">
+            <h2>💰 Your Investment vs. Recovery</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Monthly Investment</h3>
+                    <div class="big-number" style="font-size: 2.5em;">$150</div>
+                    <p>Complete system setup & maintenance</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Conservative Recovery</h3>
+                    <div class="big-number" style="font-size: 2.5em;">$1,200</div>
+                    <p>Per month in collected invoices</p>
+                </div>
+            </div>
+            <div class="solution-box" style="margin-top: 20px;">
+                <h3>Your Return: <span class="big-number" style="font-size: 1.8em;">700%</span> ROI</h3>
+                <p style="font-size: 1.3em;">Even recovering just ONE $500 overdue invoice covers 3+ months</p>
+                <div class="stats-grid" style="margin-top: 15px;">
+                    <div class="stat-card">
+                        <p><strong>Scenario 1:</strong> Recover $800/month = $650 profit</p>
+                    </div>
+                    <div class="stat-card">
+                        <p><strong>Scenario 2:</strong> Recover $2000/month = $1,850 profit</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 8: System Integrations -->
+        <div class="slide">
+            <h2>🔗 Works With Your Existing Tools</h2>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <div class="emoji" style="font-size: 2em;">📊</div>
+                    <h4>Google Sheets</h4>
+                    <p>Simple spreadsheet integration</p>
+                </div>
+                <div class="feature-card">
+                    <div class="emoji" style="font-size: 2em;">📘</div>
+                    <h4>QuickBooks</h4>
+                    <p>Direct access to your invoices</p>
+                </div>
+                <div class="feature-card">
+                    <div class="emoji" style="font-size: 2em;">💳</div>
+                    <h4>Stripe</h4>
+                    <p>Payment processor integration</p>
+                </div>
+                <div class="feature-card">
+                    <div class="emoji" style="font-size: 2em;">📧</div>
+                    <h4>Gmail</h4>
+                    <p>Smart email management</p>
+                </div>
+            </div>
+            <div class="solution-box" style="margin-top: 20px;">
+                <h3>Setup Requirements:</h3>
+                <ul>
+                    <li><span class="emoji">✅</span>Gmail account for sending follow-ups</li>
+                    <li><span class="emoji">✅</span>Your existing invoicing system</li>
+                    <li><span class="emoji">✅</span>OpenAI API access (included in setup)</li>
+                    <li><span class="emoji">✅</span>n8n cloud hosting (managed for you)</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 9: What You Get -->
+        <div class="slide">
+            <h2>📦 Complete System Package</h2>
+            <div class="solution-box">
+                <h3>What's Included:</h3>
+                <ul style="font-size: 1.2em;">
+                    <li><span class="emoji">⚙️</span><strong>Full System Setup:</strong> Complete n8n workflow configuration</li>
+                    <li><span class="emoji">🔗</span><strong>Integration Service:</strong> Connect to your invoicing platform</li>
+                    <li><span class="emoji">📝</span><strong>Custom Templates:</strong> Professional follow-up email templates</li>
+                    <li><span class="emoji">🎯</span><strong>Smart Configuration:</strong> Optimal timing and escalation settings</li>
+                    <li><span class="emoji">📚</span><strong>Training & Documentation:</strong> How to monitor and adjust the system</li>
+                    <li><span class="emoji">🛠️</span><strong>30-Day Support:</strong> Ensure everything runs smoothly</li>
+                </ul>
+            </div>
+            <p style="font-size: 1.3em; margin-top: 15px;">Ready to run in 24-48 hours after setup</p>
+        </div>
+
+        <!-- Slide 10: Sample Follow-up Progression -->
+        <div class="slide">
+            <h2>📧 How Follow-ups Actually Look</h2>
+            <div class="step-card">
+                <h4 style="color: #FFD700;">Day 7: Gentle Reminder</h4>
+                <p style="font-style: italic;">"Hi [Name], Hope you're well. Just checking in on that invoice I sent you earlier. Let me know if you need anything. Thanks!"</p>
+            </div>
+            <div class="step-card">
+                <h4 style="color: #FFA500;">Day 14: Professional Follow-up</h4>
+                <p style="font-style: italic;">"Hi [Name], Following up about the invoice. Am here to help if anything is unclear—shout anytime. Thanks!"</p>
+            </div>
+            <div class="step-card">
+                <h4 style="color: #FF6B6B;">Day 21: Urgent but Polite</h4>
+                <p style="font-style: italic;">"Hey [Name], Thought I'd send another ping re: my last invoice. Let me know! Best regards."</p>
+            </div>
+            <div class="step-card">
+                <h4 style="color: #DC143C;">Day 28+: Final Professional Notice</h4>
+                <p style="font-style: italic;">"Hi [Name], It's been a while since that last invoice. Not my intention to bother—just want to follow up and close this out. Let me know if there's anything I can do to help."</p>
+            </div>
+        </div>
+
+        <!-- Slide 11: Risk-Free Trial -->
+        <div class="slide">
+            <h2>🎯 Limited-Time Free Trial</h2>
+            <div class="solution-box">
+                <h3>Try It FREE for 7 Days</h3>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h4>What You Get</h4>
+                        <ul style="text-align: left; margin-top: 10px;">
+                            <li>Complete system setup</li>
+                            <li>Integration with your tools</li>
+                            <li>Custom email templates</li>
+                            <li>Full training & support</li>
+                            <li>Live system demonstration</li>
+                        </ul>
+                    </div>
+                    <div class="stat-card">
+                        <h4>Quick Setup</h4>
+                        <div class="big-number" style="font-size: 1.5em; color: #2ECC71;">24hrs</div>
+                        <p>System ready and running</p>
+                        <p style="margin-top: 10px;">See results within the trial period</p>
+                    </div>
+                </div>
+            </div>
+            <p style="font-size: 1.3em; margin-top: 20px;">After 7 days: Only $150/month</p>
+            <p style="font-size: 1.1em; opacity: 0.9;">Perfect time to see real results and recovery</p>
+        </div>
+
+        <!-- Slide 12: Call to Action -->
+        <div class="slide">
+            <h2>🚀 Ready to Stop Chasing Payments?</h2>
+            <div class="solution-box">
+                <h3>Get Your System Running in 24 Hours</h3>
+                <div class="step-card">
+                    <h4>1. Reply "BOOK" to This WhatsApp</h4>
+                    <p>I'll send you the setup questionnaire immediately</p>
+                </div>
+                <div class="step-card">
+                    <h4>2. Quick Setup Call (15 minutes)</h4>
+                    <p>We'll configure everything to work with your current system</p>
+                </div>
+                <div class="step-card">
+                    <h4>3. Watch It Work</h4>
+                    <p>Your first smart follow-ups go out within 24 hours</p>
+                </div>
+            </div>
+            <div class="highlight" style="font-size: 1.4em; margin: 30px 0; padding: 20px; text-align: center; border: 3px solid #FFD700; border-radius: 15px;">
+                📱 REPLY "BOOK" TO START YOUR 7-DAY FREE TRIAL
+            </div>
+            <p style="font-size: 1.2em; margin-top: 15px;">⚡ Limited to 5 setups this week - First come, first served</p>
+            <p style="font-size: 1em; margin-top: 10px; opacity: 0.8;">Your overdue invoices won't collect themselves. Start recovering your money today.</p>
+        </div>
+
+        <div class="navigation">
+            <button class="nav-btn" onclick="changeSlide(-1)">← Previous</button>
+            <button class="nav-btn" onclick="changeSlide(1)">Next →</button>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 1;
+        const totalSlides = document.querySelectorAll('.slide').length;
+        
+        document.getElementById('total-slides').textContent = totalSlides;
+
+        function showSlide(n) {
+            const slides = document.querySelectorAll('.slide');
+            
+            if (n > totalSlides) currentSlide = 1;
+            if (n < 1) currentSlide = totalSlides;
+            
+            slides.forEach(slide => slide.classList.remove('active'));
+            slides[currentSlide - 1].classList.add('active');
+            
+            document.getElementById('current-slide').textContent = currentSlide;
+        }
+
+        function changeSlide(n) {
+            currentSlide += n;
+            showSlide(currentSlide);
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                changeSlide(1);
+            } else if (e.key === 'ArrowLeft') {
+                changeSlide(-1);
+            }
+        });
+
+        // Initialize
+        showSlide(currentSlide);
+    </script>
+</body>
+</html>
